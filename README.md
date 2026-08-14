@@ -1,70 +1,70 @@
 # MiMo TTS → Cloudflare Worker → 栖阅
 
-这是一个不需要本地电脑常驻运行的 MiMo TTS 中转 Worker。
+> **一键部署版**：不需要手动创建 Worker、手动建 Secret、手动配置 Builds。
+>
+> Cloudflare 官方 Deploy to Cloudflare 会根据本项目配置自动完成项目创建与部署，并在部署流程中提示填写必需的 `MIMO_API_KEY` Secret。
 
-## 架构
+## 🚀 一键部署
 
-栖阅 → Cloudflare Worker `/tts` → Xiaomi MiMo API → WAV → 栖阅
+如果你的 GitHub 仓库是公开的，可以直接使用：
 
-## 1. Cloudflare
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/xixili-123/mimo-tts-cloudflare)
 
-创建 Worker 后，把 `worker.js` 的内容放入 Worker 编辑器并部署。
+部署时只需要：
 
-然后在 Worker 的 Settings → Variables and Secrets 中添加：
+1. 登录 Cloudflare
+2. 按页面提示填写 Worker 名称（默认即可）
+3. 填写 **MiMo API Key**
+4. 点击 Deploy
 
-- Name: `MIMO_API_KEY`
-- Type: Secret
-- Value: 你的 MiMo API Key
+**不要把 API Key 写进 GitHub。**
 
-不要把 API Key 上传到 GitHub。
+## 接口
 
-可选：
+部署完成后：
 
-- `MIMO_MODEL` = `mimo-v2.5-tts`
-- `MIMO_VOICE` = `冰糖`
+- 健康检查：`GET https://你的-worker.workers.dev/health`
+- TTS：`POST https://你的-worker.workers.dev/tts`
 
-如果希望只有栖阅能调用，再添加 Secret：
+TTS 请求：
 
-- `TTS_CLIENT_TOKEN` = 你自己设置的一串随机字符串
-
-## 2. 测试
-
-部署后访问：
-
-`https://你的-worker.workers.dev/health`
-
-应返回 JSON，包含 `"ok": true`。
-
-TTS：
-
-POST `https://你的-worker.workers.dev/tts`
-
-JSON：
-
+```json
 {
   "text": "你好，这是 MiMo TTS 测试。",
   "voice": "冰糖",
-  "style": "自然、清晰、适合中文有声小说朗读，语速适中。"
+  "style": "自然、清晰、连贯的中文有声小说朗读。语速适中，吐字清楚，人物对白有轻微情绪变化，不要播报腔。"
 }
+```
 
-接口成功后直接返回 `audio/wav`。
+成功返回：
 
-## 3. MiMo 官方接口
+`audio/wav`
 
-当前 MiMo 官方文档的 TTS 模型为 `mimo-v2.5-tts`，
-官方 OpenAI-compatible Base URL 为：
+## 默认配置
 
-https://api.xiaomimimo.com/v1
+- 模型：`mimo-v2.5-tts`
+- 默认音色：`冰糖`
+- 输出：WAV
+- 最大单次文本：12000 字符
+- CORS：已开启
+- 可选 `TTS_CLIENT_TOKEN`：如果需要限制只有栖阅可以调用，可在 Cloudflare Secrets 中自行增加
 
-官方 TTS 非流式调用使用：
-POST /v1/chat/completions
+## 栖阅
 
-文本放在 assistant message，声音通过 audio.voice 指定。
+仓库内提供：
 
-## 4. 安全
+`qiyue-tts-adapter-template.json`
 
-MiMo API Key 只放 Cloudflare Secret。
-不要提交到 GitHub。
-如果 API Key 已经发到聊天、截图、GitHub 或其他公开位置，请立即重新生成。
-Cloudflare deployment
-TTS configuration update
+部署完成后，只需要把其中的：
+
+`https://YOUR-WORKER.workers.dev/tts`
+
+替换成你的实际 `/tts` 地址。
+
+## 安全
+
+`MIMO_API_KEY` 使用 Cloudflare Secret。
+
+本项目通过 `secrets.required` 声明该 Secret，因此部署时缺少 Key 会在部署阶段直接提示，而不会出现“部署成功后才发现 API Key 没绑定”的情况。
+
+如果 API Key 曾经出现在聊天截图、GitHub、日志或其他公开位置，请立即撤销并重新生成。

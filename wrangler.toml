@@ -5,5 +5,6 @@ compatibility_date = "2026-08-14"
 [vars]
 MIMO_MODEL = "mimo-v2.5-tts"
 MIMO_VOICE = "冰糖"
-# Optional: set TTS_CLIENT_TOKEN in Cloudflare Secrets if you want to
-# require an extra token from 栖阅.
+
+[secrets]
+required = ["MIMO_API_KEY"]
