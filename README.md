@@ -66,3 +66,4 @@ POST /v1/chat/completions
 MiMo API Key 只放 Cloudflare Secret。
 不要提交到 GitHub。
 如果 API Key 已经发到聊天、截图、GitHub 或其他公开位置，请立即重新生成。
+Cloudflare deployment
